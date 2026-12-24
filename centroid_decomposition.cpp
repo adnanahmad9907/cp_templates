@@ -1,3 +1,4 @@
+
 vector<vector<ll>> adj;
 ll n, k, ans = 0;
 vector<ll> dp, vis, cnt;
@@ -47,12 +48,13 @@ ll get_centroid(ll i, ll par, ll size)
 
 void decompose(ll i)
 {
+    // find the updated tree sizes
     dfs(i, -1);
 
     ll centroid = get_centroid(i, -1, dp[i]);
 
     vis[centroid] = 1;
-    // do whatever you want to do in o (subtree size) example counting paths with k length 
+    // do whatever you want to do in o (subtree size) example counting paths with k length
     // cnt[0] = 1;
     // vector<ll> used = {0};
 
