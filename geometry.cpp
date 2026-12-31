@@ -105,3 +105,54 @@ bool onSegment(pair<ll, ll> a, pair<ll, ll> b, pair<ll, ll> c)
 
     return dot <= 0;
 }
+
+
+// convex hull - Graham's Scan
+vector<pair<ll, ll>> convexHull(vector<pair<ll, ll>> p)
+{
+    ll n = p.size();
+    if (n <= 1)
+        return p;
+
+    sort(p.begin(), p.end());
+    p.erase(unique(p.begin(), p.end()), p.end());
+
+    n = p.size();
+    if (n <= 1)
+        return p;
+
+    ll pos = 0;
+    for (ll i = 1; i < n; i++)
+    {
+        if (p[i].second < p[pos].second ||
+            (p[i].second == p[pos].second && p[i].first < p[pos].first))
+            pos = i;
+    }
+
+    swap(p[0], p[pos]);
+    auto pivot = p[0];
+
+    sort(p.begin() + 1, p.end(), [&](auto a, auto b)
+    {
+        ll cr = orientation(pivot, a, b);
+
+        if (cr == 0)
+            return dot(vec(pivot, a), vec(pivot, a)) <
+                   dot(vec(pivot, b), vec(pivot, b));
+
+        return cr > 0;
+    });
+
+    vector<pair<ll, ll>> st;
+
+    for (auto pt : p)
+    {
+        while (st.size() >= 2 &&
+               orientation(st[st.size() - 2], st.back(), pt) <= 0)
+            st.pop_back();
+
+        st.push_back(pt);
+    }
+
+    return st;
+}
