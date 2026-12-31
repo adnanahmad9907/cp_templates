@@ -106,9 +106,8 @@ bool onSegment(pair<ll, ll> a, pair<ll, ll> b, pair<ll, ll> c)
     return dot <= 0;
 }
 
-
 // convex hull - Graham's Scan
-vector<pair<ll, ll>> convexHull(vector<pair<ll, ll>> p)
+vector<pair<ll, ll>> convexHull(vector<pair<ll, ll>> p, bool keepCollinear = false)
 {
     ll n = p.size();
     if (n <= 1)
@@ -133,22 +132,33 @@ vector<pair<ll, ll>> convexHull(vector<pair<ll, ll>> p)
     auto pivot = p[0];
 
     sort(p.begin() + 1, p.end(), [&](auto a, auto b)
+         {
+             ll cr = orientation(pivot, a, b);
+
+             if (cr == 0)
+                 return dot(vec(pivot, a), vec(pivot, a)) <
+                        dot(vec(pivot, b), vec(pivot, b));
+
+             return cr > 0; });
+
+    // Reverse the last collinear group if retaining collinear points
+    if (keepCollinear)
     {
-        ll cr = orientation(pivot, a, b);
+        ll i = n - 1;
+        while (i > 1 && orientation(pivot, p[i - 1], p[n - 1]) == 0)
+            i--;
 
-        if (cr == 0)
-            return dot(vec(pivot, a), vec(pivot, a)) <
-                   dot(vec(pivot, b), vec(pivot, b));
-
-        return cr > 0;
-    });
+        reverse(p.begin() + i, p.end());
+    }
 
     vector<pair<ll, ll>> st;
 
     for (auto pt : p)
     {
         while (st.size() >= 2 &&
-               orientation(st[st.size() - 2], st.back(), pt) <= 0)
+               (keepCollinear
+                    ? orientation(st[st.size() - 2], st.back(), pt) < 0
+                    : orientation(st[st.size() - 2], st.back(), pt) <= 0))
             st.pop_back();
 
         st.push_back(pt);
